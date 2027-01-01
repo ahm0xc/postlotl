@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 
 import { createServerFn } from "@tanstack/react-start";
 import { and, desc, eq, gt, isNull } from "drizzle-orm";
-import { alias } from "drizzle-orm/pg-core";
+import { alias } from "drizzle-orm/sqlite-core";
 import { z } from "zod";
 
 import { canAssignRole, invitableRoles } from "../lib/permissions";
@@ -188,8 +188,8 @@ export const acceptInvitation = createServerFn({ method: "POST" })
       throw new Error("This invitation was sent to a different email address");
     }
 
-    return db.transaction(async (tx) => {
-      const [claimed] = await tx
+    return db.transaction((tx) => {
+      const claimed = tx
         .update(schema.projectInvitation)
         .set({ status: "accepted", acceptedById: user.id })
         .where(
@@ -198,14 +198,15 @@ export const acceptInvitation = createServerFn({ method: "POST" })
             eq(schema.projectInvitation.status, "pending"),
           ),
         )
-        .returning({ id: schema.projectInvitation.id });
+        .returning({ id: schema.projectInvitation.id })
+        .get();
 
       if (!claimed) throw new Error("This invitation is no longer valid");
 
-      await tx
-        .insert(schema.projectMember)
+      tx.insert(schema.projectMember)
         .values({ projectId: row.projectId, userId: user.id, role: row.role })
-        .onConflictDoNothing();
+        .onConflictDoNothing()
+        .run();
 
       return { projectSlug: row.projectSlug };
     });

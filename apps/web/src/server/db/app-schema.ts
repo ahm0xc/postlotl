@@ -1,11 +1,11 @@
 import { sql } from "drizzle-orm";
-import { index, pgEnum, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { index, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
+import { projectRoles } from "../../lib/permissions";
 import { user } from "./auth-schema";
+import { createdAtColumn, timestampMs, updatedAtColumn } from "./columns";
 
-export const projectRole = pgEnum("project_role", ["viewer", "developer", "admin", "owner"]);
-
-export const project = pgTable(
+export const project = sqliteTable(
   "project",
   {
     id: text("id")
@@ -13,12 +13,9 @@ export const project = pgTable(
       .$defaultFn(() => crypto.randomUUID()),
     name: text("name").notNull(),
     slug: text("slug").notNull(),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
-    updatedAt: timestamp("updated_at")
-      .defaultNow()
-      .$onUpdate(() => /* @__PURE__ */ new Date())
-      .notNull(),
-    deletedAt: timestamp("deleted_at"),
+    createdAt: createdAtColumn(),
+    updatedAt: updatedAtColumn(),
+    deletedAt: timestampMs("deleted_at"),
   },
   (table) => [
     uniqueIndex("project_slug_uidx").on(table.slug),
@@ -26,7 +23,7 @@ export const project = pgTable(
   ],
 );
 
-export const projectMember = pgTable(
+export const projectMember = sqliteTable(
   "project_member",
   {
     id: text("id")
@@ -38,8 +35,8 @@ export const projectMember = pgTable(
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "restrict" }),
-    role: projectRole("role").notNull(),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
+    role: text("role", { enum: projectRoles }).notNull(),
+    createdAt: createdAtColumn(),
   },
   (table) => [
     uniqueIndex("project_member_project_user_uidx").on(table.projectId, table.userId),
@@ -50,7 +47,7 @@ export const projectMember = pgTable(
   ],
 );
 
-export const projectInvitation = pgTable(
+export const projectInvitation = sqliteTable(
   "project_invitation",
   {
     id: text("id")
@@ -60,15 +57,15 @@ export const projectInvitation = pgTable(
       .notNull()
       .references(() => project.id, { onDelete: "cascade" }),
     email: text("email").notNull(),
-    role: projectRole("role").notNull(),
+    role: text("role", { enum: projectRoles }).notNull(),
     tokenHash: text("token_hash").notNull(),
     status: text("status").default("pending").notNull(),
-    expiresAt: timestamp("expires_at").notNull(),
+    expiresAt: timestampMs("expires_at").notNull(),
     invitedById: text("invited_by_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     acceptedById: text("accepted_by_id").references(() => user.id, { onDelete: "set null" }),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
+    createdAt: createdAtColumn(),
   },
   (table) => [
     uniqueIndex("project_invitation_token_hash_uidx").on(table.tokenHash),

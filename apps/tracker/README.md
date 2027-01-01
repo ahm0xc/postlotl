@@ -9,9 +9,9 @@ The Postlotl browser tracker script. One self-contained IIFE, no dependencies, n
 ## Develop
 
 ```bash
-pnpm --filter @postlotl/tracker build   # esbuild -> dist/script.js
-pnpm --filter @postlotl/tracker test    # vitest + jsdom
-pnpm --filter @postlotl/tracker check-types
+bun run --filter @postlotl/tracker build   # esbuild -> dist/script.js
+bun run --filter @postlotl/tracker test    # vitest + jsdom
+bun run --filter @postlotl/tracker check-types
 ```
 
 ## Install
@@ -77,11 +77,14 @@ Calls made before the script loads can be queued. If `window.postlotl` is an arr
 
 ## What is sent
 
-`POST {host}/api/collect` with `Content-Type: application/json`, `credentials: "omit"`, and `keepalive: true`.
+`POST {host}/api/collect/{type}` with `Content-Type: application/json`, `credentials: "omit"`, and `keepalive: true`.
 
-```json
-{ "type": "pageview", "payload": { "...": "..." } }
 ```
+POST {host}/api/collect/{type}
+{ "projectSlug": "acme", "...": "..." }
+```
+
+The type lives in the URL; the body is the payload directly. Each type has its own endpoint: `/api/collect/pageview`, `/api/collect/event`, `/api/collect/identify`, `/api/collect/performance`, `/api/collect/error`, `/api/collect/heatmap`.
 
 | Type          | When                                               |
 | ------------- | -------------------------------------------------- |
@@ -123,7 +126,7 @@ If `crypto.subtle` is unavailable, a deterministic 128-bit JavaScript hash is us
 
 **`sessionId`** lives in `sessionStorage` under `postlotl:session:<projectSlug>`. A session ends after 30 minutes without activity. If storage is unavailable or rejects writes, an in-memory map is used for the lifetime of the page, so the id stays stable within that page. The referrer is attached only when a new session is created, not on every reload.
 
-**`identify()`** sends the fingerprint `visitorId` plus `distinctId` and `traits`. A visitor maps to one project identity at a time; the server replaces the link and upserts traits. The client sends every call, so trait changes are not lost.
+**`identify()`** sends the fingerprint `visitorId` plus `distinctId` and `traits`. A visitor maps to one person per project at a time; the server replaces the visitor→person link and shallow-merges the traits into that person. Events are stored with the `visitorId` only and resolved to a person when they are read, so the current link also applies to the visitor's earlier events. The client sends every call, so trait changes are not lost.
 
 ## Modules
 
@@ -144,12 +147,20 @@ Records clicks (`x`, `y`, page size, viewport size, short selector) and the maxi
 The script expects the server to:
 
 1. Answer CORS preflight (`OPTIONS`) for the site origin, allowing `POST` and `Content-Type`.
-2. Accept `POST /api/collect` with a JSON body and suppress nothing except oversized payloads (>60 KB is dropped client-side).
+2. Accept `POST /api/collect/{type}` with the payload as the JSON body. A payload is dropped client-side above 60 KB.
 3. Enforce the project's allowed origins server-side. The tracker sends no write key; requests from disallowed origins should be ignored without an error the client can act on.
 4. Rate limit per project, origin and IP at the edge (token bucket). The script can be cached on customer sites indefinitely and `visitorId`/`sessionId`/`distinctId` are client-controlled, so the server must be the authority on volume and identity writes.
 5. Return any response. The client ignores the status and body entirely.
 
 The server is also responsible for deriving IP, user agent, geo, device and bot classification, and for parsing the URL into host/path/query plus UTM and ad click ids.
+
+### What the Postlotl server does with a request
+
+- Drops bots (`isbot`) and applies an in-memory rate limit per project and client IP. The IP is used for rate limiting only and is never stored.
+- Parses the user agent into `browser`, major `browserVersion`, `os` and `deviceType` (`desktop`, `mobile` or `tablet`; empty when unknown). iPadOS Safari reports a desktop macOS user agent and is counted as desktop.
+- Reads `country` (ISO 3166-1 alpha-2), `region` (ISO 3166-2 subdivision code) and `city` from CDN/proxy headers, in this order: Cloudflare (`cf-ipcountry`, `cf-region-code`, `cf-ipcity`; region and city need the "Add visitor location headers" managed transform), Vercel (`x-vercel-ip-country`, `x-vercel-ip-country-region`, `x-vercel-ip-city`), CloudFront (`cloudfront-viewer-country`, `-country-region`, `-city`), Netlify (`x-nf-geo`) and Google App Engine (`x-appengine-country`, `-region`, `-city`). Without those headers the fields are empty; there is no GeoIP lookup. Unknown (`XX`) and Tor (`T1`) country codes are treated as empty. The headers are trusted as sent, so only expose the app behind a proxy that sets or strips them.
+- Extracts `utm_source`, `utm_medium`, `utm_campaign`, `utm_term` and `utm_content` from the page URL query, plus the first ad click id found (`gclid`, `gbraid`, `wbraid`, `dclid`, `fbclid`, `msclkid`, `ttclid`, `twclid`, `li_fat_id`, `rdt_cid`, `epik`, `sccid`, `yclid`) as `clickIdType` and `clickId`. Parameter names are matched case-insensitively.
+- Writes each event to a spool table in SQLite and answers immediately. A background drain moves spooled events into the DuckDB `events` table (`DATA_DIR/events.duckdb`) about once a second, in batches of up to 5000, so events appear in analytics with roughly a second of delay. The drain is exactly-once across crashes and restarts, flushes on `SIGTERM`/`SIGINT`, and skips (and logs) spool rows it cannot decode. `GET /api/health` reports SQLite and DuckDB health and the spool backlog.
 
 ## Browser support
 

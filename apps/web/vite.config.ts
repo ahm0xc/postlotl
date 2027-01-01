@@ -9,9 +9,14 @@ import { defineConfig } from "vite";
 const config = defineConfig({
   resolve: { tsconfigPaths: true },
   server: { port: Number(process.env.PORT ?? 5100) },
+  optimizeDeps: { exclude: ["@duckdb/node-api"] },
   plugins: [
     devtools(),
-    nitro({ rollupConfig: { external: [/^@sentry\//] } }),
+    nitro({
+      rollupConfig: { external: [/^@sentry\//] },
+      plugins: ["./src/server/plugins/database.ts", "./src/server/plugins/analytics.ts"],
+      traceDeps: ["@duckdb/node-bindings*"],
+    }),
     tailwindcss(),
     tanstackStart(),
     viteReact(),

@@ -19,14 +19,17 @@ import { Route as InviteTokenRouteImport } from './routes/invite.$token'
 import { Route as DashboardProjectProjectSlugRouteImport } from './routes/_dashboard/project/$projectSlug'
 import { Route as DashboardProjectsIndexRouteImport } from './routes/_dashboard/projects/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiCollectTypeRouteImport } from './routes/api/collect/$type'
 import { Route as DashboardProjectProjectSlugIndexRouteImport } from './routes/_dashboard/project/$projectSlug/index'
 import { Route as DashboardProjectProjectSlugActivityRouteImport } from './routes/_dashboard/project/$projectSlug/activity'
 import { Route as DashboardProjectProjectSlugAiObservabilityRouteImport } from './routes/_dashboard/project/$projectSlug/ai-observability'
 import { Route as DashboardProjectProjectSlugFeatureFlagsRouteImport } from './routes/_dashboard/project/$projectSlug/feature-flags'
-import { Route as DashboardProjectProjectSlugPeopleRouteImport } from './routes/_dashboard/project/$projectSlug/people'
 import { Route as DashboardProjectProjectSlugReplayVisionRouteImport } from './routes/_dashboard/project/$projectSlug/replay-vision'
 import { Route as DashboardProjectProjectSlugSettingsRouteImport } from './routes/_dashboard/project/$projectSlug/settings'
 import { Route as DashboardProjectProjectSlugWebAnalyticsRouteImport } from './routes/_dashboard/project/$projectSlug/web-analytics'
+import { Route as DashboardProjectProjectSlugPeopleIndexRouteImport } from './routes/_dashboard/project/$projectSlug/people.index'
+import { Route as DashboardProjectProjectSlugPeopleDistinctIdRouteImport } from './routes/_dashboard/project/$projectSlug/people.$distinctId'
+import { Route as DashboardProjectProjectSlugPeopleVisitorsVisitorIdRouteImport } from './routes/_dashboard/project/$projectSlug/people.visitors.$visitorId'
 
 const AuthRoute = AuthRouteImport.update({
   id: '/_auth',
@@ -77,6 +80,11 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiCollectTypeRoute = ApiCollectTypeRouteImport.update({
+  id: '/api/collect/$type',
+  path: '/api/collect/$type',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardProjectProjectSlugIndexRoute =
   DashboardProjectProjectSlugIndexRouteImport.update({
     id: '/',
@@ -101,12 +109,6 @@ const DashboardProjectProjectSlugFeatureFlagsRoute =
     path: '/feature-flags',
     getParentRoute: () => DashboardProjectProjectSlugRoute,
   } as any)
-const DashboardProjectProjectSlugPeopleRoute =
-  DashboardProjectProjectSlugPeopleRouteImport.update({
-    id: '/people',
-    path: '/people',
-    getParentRoute: () => DashboardProjectProjectSlugRoute,
-  } as any)
 const DashboardProjectProjectSlugReplayVisionRoute =
   DashboardProjectProjectSlugReplayVisionRouteImport.update({
     id: '/replay-vision',
@@ -125,6 +127,24 @@ const DashboardProjectProjectSlugWebAnalyticsRoute =
     path: '/web-analytics',
     getParentRoute: () => DashboardProjectProjectSlugRoute,
   } as any)
+const DashboardProjectProjectSlugPeopleIndexRoute =
+  DashboardProjectProjectSlugPeopleIndexRouteImport.update({
+    id: '/people/',
+    path: '/people/',
+    getParentRoute: () => DashboardProjectProjectSlugRoute,
+  } as any)
+const DashboardProjectProjectSlugPeopleDistinctIdRoute =
+  DashboardProjectProjectSlugPeopleDistinctIdRouteImport.update({
+    id: '/people/$distinctId',
+    path: '/people/$distinctId',
+    getParentRoute: () => DashboardProjectProjectSlugRoute,
+  } as any)
+const DashboardProjectProjectSlugPeopleVisitorsVisitorIdRoute =
+  DashboardProjectProjectSlugPeopleVisitorsVisitorIdRouteImport.update({
+    id: '/people/visitors/$visitorId',
+    path: '/people/visitors/$visitorId',
+    getParentRoute: () => DashboardProjectProjectSlugRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof DashboardIndexRoute
@@ -134,15 +154,18 @@ export interface FileRoutesByFullPath {
   '/invite/$token': typeof InviteTokenRoute
   '/project/$projectSlug': typeof DashboardProjectProjectSlugRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/collect/$type': typeof ApiCollectTypeRoute
   '/projects/': typeof DashboardProjectsIndexRoute
   '/project/$projectSlug/activity': typeof DashboardProjectProjectSlugActivityRoute
   '/project/$projectSlug/ai-observability': typeof DashboardProjectProjectSlugAiObservabilityRoute
   '/project/$projectSlug/feature-flags': typeof DashboardProjectProjectSlugFeatureFlagsRoute
-  '/project/$projectSlug/people': typeof DashboardProjectProjectSlugPeopleRoute
   '/project/$projectSlug/replay-vision': typeof DashboardProjectProjectSlugReplayVisionRoute
   '/project/$projectSlug/settings': typeof DashboardProjectProjectSlugSettingsRoute
   '/project/$projectSlug/web-analytics': typeof DashboardProjectProjectSlugWebAnalyticsRoute
   '/project/$projectSlug/': typeof DashboardProjectProjectSlugIndexRoute
+  '/project/$projectSlug/people/$distinctId': typeof DashboardProjectProjectSlugPeopleDistinctIdRoute
+  '/project/$projectSlug/people/': typeof DashboardProjectProjectSlugPeopleIndexRoute
+  '/project/$projectSlug/people/visitors/$visitorId': typeof DashboardProjectProjectSlugPeopleVisitorsVisitorIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof DashboardIndexRoute
@@ -151,15 +174,18 @@ export interface FileRoutesByTo {
   '/api/health': typeof ApiHealthRoute
   '/invite/$token': typeof InviteTokenRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/collect/$type': typeof ApiCollectTypeRoute
   '/projects': typeof DashboardProjectsIndexRoute
   '/project/$projectSlug/activity': typeof DashboardProjectProjectSlugActivityRoute
   '/project/$projectSlug/ai-observability': typeof DashboardProjectProjectSlugAiObservabilityRoute
   '/project/$projectSlug/feature-flags': typeof DashboardProjectProjectSlugFeatureFlagsRoute
-  '/project/$projectSlug/people': typeof DashboardProjectProjectSlugPeopleRoute
   '/project/$projectSlug/replay-vision': typeof DashboardProjectProjectSlugReplayVisionRoute
   '/project/$projectSlug/settings': typeof DashboardProjectProjectSlugSettingsRoute
   '/project/$projectSlug/web-analytics': typeof DashboardProjectProjectSlugWebAnalyticsRoute
   '/project/$projectSlug': typeof DashboardProjectProjectSlugIndexRoute
+  '/project/$projectSlug/people/$distinctId': typeof DashboardProjectProjectSlugPeopleDistinctIdRoute
+  '/project/$projectSlug/people': typeof DashboardProjectProjectSlugPeopleIndexRoute
+  '/project/$projectSlug/people/visitors/$visitorId': typeof DashboardProjectProjectSlugPeopleVisitorsVisitorIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -172,15 +198,18 @@ export interface FileRoutesById {
   '/_dashboard/': typeof DashboardIndexRoute
   '/_dashboard/project/$projectSlug': typeof DashboardProjectProjectSlugRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/collect/$type': typeof ApiCollectTypeRoute
   '/_dashboard/projects/': typeof DashboardProjectsIndexRoute
   '/_dashboard/project/$projectSlug/activity': typeof DashboardProjectProjectSlugActivityRoute
   '/_dashboard/project/$projectSlug/ai-observability': typeof DashboardProjectProjectSlugAiObservabilityRoute
   '/_dashboard/project/$projectSlug/feature-flags': typeof DashboardProjectProjectSlugFeatureFlagsRoute
-  '/_dashboard/project/$projectSlug/people': typeof DashboardProjectProjectSlugPeopleRoute
   '/_dashboard/project/$projectSlug/replay-vision': typeof DashboardProjectProjectSlugReplayVisionRoute
   '/_dashboard/project/$projectSlug/settings': typeof DashboardProjectProjectSlugSettingsRoute
   '/_dashboard/project/$projectSlug/web-analytics': typeof DashboardProjectProjectSlugWebAnalyticsRoute
   '/_dashboard/project/$projectSlug/': typeof DashboardProjectProjectSlugIndexRoute
+  '/_dashboard/project/$projectSlug/people/$distinctId': typeof DashboardProjectProjectSlugPeopleDistinctIdRoute
+  '/_dashboard/project/$projectSlug/people/': typeof DashboardProjectProjectSlugPeopleIndexRoute
+  '/_dashboard/project/$projectSlug/people/visitors/$visitorId': typeof DashboardProjectProjectSlugPeopleVisitorsVisitorIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -192,15 +221,18 @@ export interface FileRouteTypes {
     | '/invite/$token'
     | '/project/$projectSlug'
     | '/api/auth/$'
+    | '/api/collect/$type'
     | '/projects/'
     | '/project/$projectSlug/activity'
     | '/project/$projectSlug/ai-observability'
     | '/project/$projectSlug/feature-flags'
-    | '/project/$projectSlug/people'
     | '/project/$projectSlug/replay-vision'
     | '/project/$projectSlug/settings'
     | '/project/$projectSlug/web-analytics'
     | '/project/$projectSlug/'
+    | '/project/$projectSlug/people/$distinctId'
+    | '/project/$projectSlug/people/'
+    | '/project/$projectSlug/people/visitors/$visitorId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -209,15 +241,18 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/invite/$token'
     | '/api/auth/$'
+    | '/api/collect/$type'
     | '/projects'
     | '/project/$projectSlug/activity'
     | '/project/$projectSlug/ai-observability'
     | '/project/$projectSlug/feature-flags'
-    | '/project/$projectSlug/people'
     | '/project/$projectSlug/replay-vision'
     | '/project/$projectSlug/settings'
     | '/project/$projectSlug/web-analytics'
     | '/project/$projectSlug'
+    | '/project/$projectSlug/people/$distinctId'
+    | '/project/$projectSlug/people'
+    | '/project/$projectSlug/people/visitors/$visitorId'
   id:
     | '__root__'
     | '/_auth'
@@ -229,15 +264,18 @@ export interface FileRouteTypes {
     | '/_dashboard/'
     | '/_dashboard/project/$projectSlug'
     | '/api/auth/$'
+    | '/api/collect/$type'
     | '/_dashboard/projects/'
     | '/_dashboard/project/$projectSlug/activity'
     | '/_dashboard/project/$projectSlug/ai-observability'
     | '/_dashboard/project/$projectSlug/feature-flags'
-    | '/_dashboard/project/$projectSlug/people'
     | '/_dashboard/project/$projectSlug/replay-vision'
     | '/_dashboard/project/$projectSlug/settings'
     | '/_dashboard/project/$projectSlug/web-analytics'
     | '/_dashboard/project/$projectSlug/'
+    | '/_dashboard/project/$projectSlug/people/$distinctId'
+    | '/_dashboard/project/$projectSlug/people/'
+    | '/_dashboard/project/$projectSlug/people/visitors/$visitorId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -246,6 +284,7 @@ export interface RootRouteChildren {
   ApiHealthRoute: typeof ApiHealthRoute
   InviteTokenRoute: typeof InviteTokenRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiCollectTypeRoute: typeof ApiCollectTypeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -320,6 +359,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/collect/$type': {
+      id: '/api/collect/$type'
+      path: '/api/collect/$type'
+      fullPath: '/api/collect/$type'
+      preLoaderRoute: typeof ApiCollectTypeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_dashboard/project/$projectSlug/': {
       id: '/_dashboard/project/$projectSlug/'
       path: '/'
@@ -348,13 +394,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardProjectProjectSlugFeatureFlagsRouteImport
       parentRoute: typeof DashboardProjectProjectSlugRoute
     }
-    '/_dashboard/project/$projectSlug/people': {
-      id: '/_dashboard/project/$projectSlug/people'
-      path: '/people'
-      fullPath: '/project/$projectSlug/people'
-      preLoaderRoute: typeof DashboardProjectProjectSlugPeopleRouteImport
-      parentRoute: typeof DashboardProjectProjectSlugRoute
-    }
     '/_dashboard/project/$projectSlug/replay-vision': {
       id: '/_dashboard/project/$projectSlug/replay-vision'
       path: '/replay-vision'
@@ -376,6 +415,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardProjectProjectSlugWebAnalyticsRouteImport
       parentRoute: typeof DashboardProjectProjectSlugRoute
     }
+    '/_dashboard/project/$projectSlug/people/': {
+      id: '/_dashboard/project/$projectSlug/people/'
+      path: '/people'
+      fullPath: '/project/$projectSlug/people/'
+      preLoaderRoute: typeof DashboardProjectProjectSlugPeopleIndexRouteImport
+      parentRoute: typeof DashboardProjectProjectSlugRoute
+    }
+    '/_dashboard/project/$projectSlug/people/$distinctId': {
+      id: '/_dashboard/project/$projectSlug/people/$distinctId'
+      path: '/people/$distinctId'
+      fullPath: '/project/$projectSlug/people/$distinctId'
+      preLoaderRoute: typeof DashboardProjectProjectSlugPeopleDistinctIdRouteImport
+      parentRoute: typeof DashboardProjectProjectSlugRoute
+    }
+    '/_dashboard/project/$projectSlug/people/visitors/$visitorId': {
+      id: '/_dashboard/project/$projectSlug/people/visitors/$visitorId'
+      path: '/people/visitors/$visitorId'
+      fullPath: '/project/$projectSlug/people/visitors/$visitorId'
+      preLoaderRoute: typeof DashboardProjectProjectSlugPeopleVisitorsVisitorIdRouteImport
+      parentRoute: typeof DashboardProjectProjectSlugRoute
+    }
   }
 }
 
@@ -395,11 +455,13 @@ interface DashboardProjectProjectSlugRouteChildren {
   DashboardProjectProjectSlugActivityRoute: typeof DashboardProjectProjectSlugActivityRoute
   DashboardProjectProjectSlugAiObservabilityRoute: typeof DashboardProjectProjectSlugAiObservabilityRoute
   DashboardProjectProjectSlugFeatureFlagsRoute: typeof DashboardProjectProjectSlugFeatureFlagsRoute
-  DashboardProjectProjectSlugPeopleRoute: typeof DashboardProjectProjectSlugPeopleRoute
   DashboardProjectProjectSlugReplayVisionRoute: typeof DashboardProjectProjectSlugReplayVisionRoute
   DashboardProjectProjectSlugSettingsRoute: typeof DashboardProjectProjectSlugSettingsRoute
   DashboardProjectProjectSlugWebAnalyticsRoute: typeof DashboardProjectProjectSlugWebAnalyticsRoute
   DashboardProjectProjectSlugIndexRoute: typeof DashboardProjectProjectSlugIndexRoute
+  DashboardProjectProjectSlugPeopleDistinctIdRoute: typeof DashboardProjectProjectSlugPeopleDistinctIdRoute
+  DashboardProjectProjectSlugPeopleIndexRoute: typeof DashboardProjectProjectSlugPeopleIndexRoute
+  DashboardProjectProjectSlugPeopleVisitorsVisitorIdRoute: typeof DashboardProjectProjectSlugPeopleVisitorsVisitorIdRoute
 }
 
 const DashboardProjectProjectSlugRouteChildren: DashboardProjectProjectSlugRouteChildren =
@@ -410,8 +472,6 @@ const DashboardProjectProjectSlugRouteChildren: DashboardProjectProjectSlugRoute
       DashboardProjectProjectSlugAiObservabilityRoute,
     DashboardProjectProjectSlugFeatureFlagsRoute:
       DashboardProjectProjectSlugFeatureFlagsRoute,
-    DashboardProjectProjectSlugPeopleRoute:
-      DashboardProjectProjectSlugPeopleRoute,
     DashboardProjectProjectSlugReplayVisionRoute:
       DashboardProjectProjectSlugReplayVisionRoute,
     DashboardProjectProjectSlugSettingsRoute:
@@ -420,6 +480,12 @@ const DashboardProjectProjectSlugRouteChildren: DashboardProjectProjectSlugRoute
       DashboardProjectProjectSlugWebAnalyticsRoute,
     DashboardProjectProjectSlugIndexRoute:
       DashboardProjectProjectSlugIndexRoute,
+    DashboardProjectProjectSlugPeopleDistinctIdRoute:
+      DashboardProjectProjectSlugPeopleDistinctIdRoute,
+    DashboardProjectProjectSlugPeopleIndexRoute:
+      DashboardProjectProjectSlugPeopleIndexRoute,
+    DashboardProjectProjectSlugPeopleVisitorsVisitorIdRoute:
+      DashboardProjectProjectSlugPeopleVisitorsVisitorIdRoute,
   }
 
 const DashboardProjectProjectSlugRouteWithChildren =
@@ -450,6 +516,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiHealthRoute: ApiHealthRoute,
   InviteTokenRoute: InviteTokenRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiCollectTypeRoute: ApiCollectTypeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
