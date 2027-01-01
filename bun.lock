@@ -24,6 +24,7 @@
     "apps/web": {
       "name": "web",
       "dependencies": {
+        "@duckdb/node-api": "2.0.1-r.2",
         "@fontsource-variable/inter": "^5.3.0",
         "@phosphor-icons/react": "2.1.10",
         "@radix-ui/react-dialog": "^1.3.1",
@@ -179,6 +180,26 @@
     "@corvu/utils": ["@corvu/utils@0.4.2", "", { "dependencies": { "@floating-ui/dom": "1.8.0" }, "peerDependencies": { "solid-js": "^1.8" } }, "sha512-Ox2kYyxy7NoXdKWdHeDEjZxClwzO4SKM8plAaVwmAJPxHMqA0rLOoAsa+hBDwRLpctf+ZRnAd/ykguuJidnaTA=="],
 
     "@drizzle-team/brocli": ["@drizzle-team/brocli@0.12.1", "", {}, "sha512-yHwomvolVafvUXhy5TdiJVkuNCxXn+bKOs2aWiWEQh/5YaV97Oa/abJz3dmx7lxgIUsUlS1Jl4mEfvJPo3YsVw=="],
+
+    "@duckdb/node-api": ["@duckdb/node-api@2.0.1-r.2", "", { "dependencies": { "@duckdb/node-bindings": "2.0.1-r.2" } }, "sha512-Lb562DaIMbktPRGk0nUpRyG5OxNh4AAx9SHYipWKx8qXE/LwlpQL3KJgwNvRHoLeUnIKm34/ZqWJw4MF0l9psQ=="],
+
+    "@duckdb/node-bindings": ["@duckdb/node-bindings@2.0.1-r.2", "", { "dependencies": { "detect-libc": "^2.1.2" }, "optionalDependencies": { "@duckdb/node-bindings-darwin-arm64": "2.0.1-r.2", "@duckdb/node-bindings-darwin-x64": "2.0.1-r.2", "@duckdb/node-bindings-linux-arm64": "2.0.1-r.2", "@duckdb/node-bindings-linux-arm64-musl": "2.0.1-r.2", "@duckdb/node-bindings-linux-x64": "2.0.1-r.2", "@duckdb/node-bindings-linux-x64-musl": "2.0.1-r.2", "@duckdb/node-bindings-win32-arm64": "2.0.1-r.2", "@duckdb/node-bindings-win32-x64": "2.0.1-r.2" } }, "sha512-Fi4wJCGpqsvsDHsTi9iuqTOIyD2zQZY4SX7T/vMwcjF7CHIIxrZIuCjgYN5AW9gtAbtdYyZvIjus5WBuPJar0w=="],
+
+    "@duckdb/node-bindings-darwin-arm64": ["@duckdb/node-bindings-darwin-arm64@2.0.1-r.2", "", { "os": "darwin", "cpu": "arm64" }, "sha512-vQMSAU2WUKIaKzHzRTki8FQtY/UEMvyd9hPE839OT1kFvGT037qdRPcjK7PY0zI4c9BzSpdrvL6yizp+H067eA=="],
+
+    "@duckdb/node-bindings-darwin-x64": ["@duckdb/node-bindings-darwin-x64@2.0.1-r.2", "", { "os": "darwin", "cpu": "x64" }, "sha512-hKLu8XAlRyCLVlluq+O+92KHnMxaQILtTU1NpjePDXktjzMFQZxeKuJoqgEn8GLuvmKGOYmrIvd5x1sQ2WzctQ=="],
+
+    "@duckdb/node-bindings-linux-arm64": ["@duckdb/node-bindings-linux-arm64@2.0.1-r.2", "", { "os": "linux", "cpu": "arm64", "libc": "glibc" }, "sha512-yg7S+zEBjvqlo72xgOhpl17zEuGmw30mhXSZ/P1SpUwjoBmy1WEUJINyMCJbgpbU05wwh1MrJQ7uAu7eHmrIzQ=="],
+
+    "@duckdb/node-bindings-linux-arm64-musl": ["@duckdb/node-bindings-linux-arm64-musl@2.0.1-r.2", "", { "os": "linux", "cpu": "arm64", "libc": "musl" }, "sha512-skw0fULT01R9VYRjKQYB0OEeEtdMQ5C24ifhjjtgvV8ccjvPtu+QbF9arrWmxLKrScD5mCtdc2L56oMAOFnTOg=="],
+
+    "@duckdb/node-bindings-linux-x64": ["@duckdb/node-bindings-linux-x64@2.0.1-r.2", "", { "os": "linux", "cpu": "x64", "libc": "glibc" }, "sha512-vbakzlXbmQXNPOuXLnqOX5V4TXHuv5DqsPjE5HNfjyGVNjFBYD1aaoBII05jE7Kg9yOE6IF64Pr4mO95aHG5oA=="],
+
+    "@duckdb/node-bindings-linux-x64-musl": ["@duckdb/node-bindings-linux-x64-musl@2.0.1-r.2", "", { "os": "linux", "cpu": "x64", "libc": "musl" }, "sha512-z3A0/+0BNFA3tAp56zKq/yrXv7kQZFyOcynsHr4UJIJH4oSbSZSu0LNsPEnNActuehEOjePsbr2NWIt+A9BzXg=="],
+
+    "@duckdb/node-bindings-win32-arm64": ["@duckdb/node-bindings-win32-arm64@2.0.1-r.2", "", { "os": "win32", "cpu": "arm64" }, "sha512-niiGb35MZQAfkowvCw4zdtS+DBQ7+M4j/Xmdo9ptcHKJ1KOX91TIhzSE619CzxmiXuSsTbjjOtpl5upW0PFwOQ=="],
+
+    "@duckdb/node-bindings-win32-x64": ["@duckdb/node-bindings-win32-x64@2.0.1-r.2", "", { "os": "win32", "cpu": "x64" }, "sha512-E3QYSYD59h6YHWrUMR9Rw6Dmpv2f6taTJFXFlbQvNbj5GET0u92L9TP2JIuNQhaTN7rg28/b1uMwQCoPRHczrw=="],
 
     "@emnapi/core": ["@emnapi/core@2.0.0-beta.2", "", { "dependencies": { "@emnapi/wasi-threads": "2.2.0", "tslib": "2.9.1" } }, "sha512-MzCVoWtcg4Pm2B3je5mMvYMvj3MmBKw+fU7vbsJc9/iT8ip6/eYIHo/Dsm/mr+wsHB6SEyJDuxB09Yy6r/8+4A=="],
 

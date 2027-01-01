@@ -27,4 +27,5 @@ export const env = {
   ...parsedEnv,
   DATA_DIR: dataDir,
   SQLITE_PATH: join(dataDir, "postlotl.sqlite"),
+  DUCKDB_PATH: join(dataDir, "events.duckdb"),
 };
