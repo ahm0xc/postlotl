@@ -2,6 +2,7 @@ import { and, eq } from "drizzle-orm";
 
 import { db } from "../db";
 import * as schema from "../db/schema";
+import { type GeoDetails, parseCampaign, type UserAgentDetails } from "./enrich";
 import { parseEventUrl, parseReferrer, sanitizeJson } from "./normalize";
 import type {
   BaseInput,
@@ -17,6 +18,7 @@ import type { SpooledEvent, SpooledEventType } from "./spooled-event";
 export type CollectMeta = {
   originHostname: string | null;
   userAgent: string;
+  client: UserAgentDetails & GeoDetails;
   occurredAt: number;
   receivedAt: number;
 };
@@ -75,6 +77,8 @@ const buildEvent = (
     screen: input.screen,
     language: input.language,
     timezone: input.timezone,
+    ...meta.client,
+    ...parseCampaign(parts.query),
     userAgent: meta.userAgent,
     occurredAt: meta.occurredAt,
     receivedAt: meta.receivedAt,

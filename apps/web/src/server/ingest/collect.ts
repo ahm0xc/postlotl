@@ -5,6 +5,7 @@ import { isbot } from "isbot";
 import { db } from "../db";
 import * as schema from "../db/schema";
 import { getOriginHostname, isOriginAllowed } from "./domains";
+import { parseUserAgent, readGeoHeaders } from "./enrich";
 import { clampTimestamp } from "./normalize";
 import { isRateLimited } from "./rate-limit";
 import {
@@ -150,6 +151,7 @@ export const handleCollect = async (request: Request, type: CollectType): Promis
   const meta = {
     originHostname,
     userAgent,
+    client: { ...parseUserAgent(userAgent), ...readGeoHeaders(request.headers) },
     occurredAt: clampTimestamp(input.timestamp, receivedAt),
     receivedAt,
   };

@@ -1,3 +1,5 @@
+import type { DeviceType } from "./enrich";
+
 export const spooledEventTypes = [
   "pageview",
   "event",
@@ -29,6 +31,20 @@ export type SpooledEvent = {
   screen: string;
   language: string;
   timezone: string;
+  browser: string | null;
+  browserVersion: string | null;
+  os: string | null;
+  deviceType: DeviceType | null;
+  country: string | null;
+  region: string | null;
+  city: string | null;
+  utmSource: string | null;
+  utmMedium: string | null;
+  utmCampaign: string | null;
+  utmTerm: string | null;
+  utmContent: string | null;
+  clickIdType: string | null;
+  clickId: string | null;
   data: Record<string, unknown> | null;
   lcp: number | null;
   inp: number | null;
