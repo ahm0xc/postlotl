@@ -17,6 +17,7 @@
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "check-types": "bun run --workspaces --if-present check-types",
+    "test": "bun run --workspaces --if-present test",
     "db:push": "cd apps/web && bunx drizzle-kit push",
     "db:studio": "cd apps/web && bunx drizzle-kit studio",
     "db:migrate": "cd apps/web && bunx drizzle-kit migrate"
