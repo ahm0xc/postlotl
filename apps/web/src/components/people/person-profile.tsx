@@ -290,11 +290,14 @@ function ProfileHeader({
   slug,
   subject,
   person,
+  linked,
 }: {
   slug: string;
   subject: ProfileSubject;
   person: ProfilePerson | null;
+  linked: boolean;
 }) {
+  const status = person ? "Identified" : linked ? "Identified visitor" : "Anonymous";
   const title =
     person?.name ??
     person?.email ??
@@ -323,8 +326,8 @@ function ProfileHeader({
             <h2 className="text-title truncate font-medium" title={title}>
               {title}
             </h2>
-            <Badge size="compact" color={person ? "green" : "gray"} variant="dot">
-              {person ? "Identified" : "Anonymous"}
+            <Badge size="compact" color={person || linked ? "green" : "gray"} variant="dot">
+              {status}
             </Badge>
           </div>
           {details.map((detail) => (
@@ -412,7 +415,12 @@ export function PersonProfileView({ slug, subject }: PersonProfileViewProps) {
         <NotFound slug={slug} subject={subject} />
       ) : (
         <>
-          <ProfileHeader slug={slug} subject={subject} person={data?.person ?? null} />
+          <ProfileHeader
+            slug={slug}
+            subject={subject}
+            person={data?.person ?? null}
+            linked={linkedDistinctId !== null}
+          />
 
           {linkedDistinctId ? (
             <Banner status="info">
