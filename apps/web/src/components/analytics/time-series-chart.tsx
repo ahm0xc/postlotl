@@ -28,6 +28,8 @@ type TimeSeriesChartProps<Key extends string> = {
 
 const MARGIN = { top: 12, right: 12, bottom: 28, left: 44 };
 const Y_TICKS = 4;
+const TOOLTIP_WIDTH = 168;
+const TOOLTIP_GAP = 12;
 
 const niceMax = (value: number): number => {
   if (value <= Y_TICKS) {
@@ -156,10 +158,13 @@ export function TimeSeriesChart<Key extends string>({
 
   const activePoint = active === null ? null : points[active];
   const tooltipLeft = active === null ? 0 : x(active);
-  const tooltipOnLeft = tooltipLeft > width * 0.6;
+  const tooltipX =
+    tooltipLeft + TOOLTIP_GAP + TOOLTIP_WIDTH <= width
+      ? tooltipLeft + TOOLTIP_GAP
+      : Math.max(0, tooltipLeft - TOOLTIP_GAP - TOOLTIP_WIDTH);
 
   return (
-    <div className="grid gap-3">
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
       <ul className="text-caption text-muted-foreground flex flex-wrap gap-4" aria-hidden>
         {series.map((s) => (
           <li key={s.key} className="flex items-center gap-1.5">
@@ -174,7 +179,7 @@ export function TimeSeriesChart<Key extends string>({
         tabIndex={0}
         aria-label={`${label}. Use the left and right arrow keys to read each point.`}
         aria-describedby={descriptionId}
-        className="relative w-full rounded-md outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring)]"
+        className="relative w-full min-w-0 rounded-md outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring)]"
         onKeyDown={onKeyDown}
         onFocus={() =>
           setActive((current) => current ?? (points.length > 0 ? points.length - 1 : null))
@@ -211,7 +216,15 @@ export function TimeSeriesChart<Key extends string>({
               key={bucket}
               x={x(index)}
               y={height - 8}
-              textAnchor={index === 0 && points.length > 1 ? "start" : "middle"}
+              textAnchor={
+                points.length <= 1
+                  ? "middle"
+                  : index === 0
+                    ? "start"
+                    : index === points.length - 1
+                      ? "end"
+                      : "middle"
+              }
               className="fill-muted-foreground text-[11px]"
             >
               {axisLabel(bucket, index, points)}
@@ -271,8 +284,8 @@ export function TimeSeriesChart<Key extends string>({
         </svg>
         {activePoint ? (
           <div
-            className="bg-popover text-popover-foreground shadow-surface-4 pointer-events-none absolute top-2 z-10 grid min-w-36 gap-1 rounded-lg px-3 py-2"
-            style={tooltipOnLeft ? { right: width - tooltipLeft + 12 } : { left: tooltipLeft + 12 }}
+            className="bg-popover text-popover-foreground shadow-surface-4 pointer-events-none absolute top-2 z-10 grid gap-1 rounded-lg px-3 py-2"
+            style={{ left: tooltipX, width: TOOLTIP_WIDTH }}
           >
             <span className="text-caption text-muted-foreground">
               {formatBucketLabel(activePoint.bucket, "full")}

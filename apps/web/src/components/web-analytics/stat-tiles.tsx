@@ -16,12 +16,18 @@ type StatDefinition = {
   label: string;
   format: (value: number | null) => string;
   lowerIsBetter?: boolean;
+  exact?: boolean;
 };
 
 const stats: StatDefinition[] = [
-  { key: "visitors", label: "Unique visitors", format: (value) => formatCount(value ?? 0) },
-  { key: "pageviews", label: "Pageviews", format: (value) => formatCount(value ?? 0) },
-  { key: "sessions", label: "Sessions", format: (value) => formatCount(value ?? 0) },
+  {
+    key: "visitors",
+    exact: true,
+    label: "Unique visitors",
+    format: (value) => formatCount(value ?? 0),
+  },
+  { key: "pageviews", exact: true, label: "Pageviews", format: (value) => formatCount(value ?? 0) },
+  { key: "sessions", exact: true, label: "Sessions", format: (value) => formatCount(value ?? 0) },
   {
     key: "bounceRate",
     label: "Bounce rate",
@@ -92,9 +98,7 @@ export function StatTiles({ current, previous }: StatTilesProps) {
                 <span
                   className="text-[length:var(--fs-display-compact)] leading-[var(--lh-display-compact)] font-medium tabular-nums"
                   title={
-                    typeof value === "number" && stat.key !== "avgSessionDurationMs"
-                      ? formatFullCount(Math.round(value * 100) / 100)
-                      : undefined
+                    stat.exact && typeof value === "number" ? formatFullCount(value) : undefined
                   }
                 >
                   {stat.format(value)}
