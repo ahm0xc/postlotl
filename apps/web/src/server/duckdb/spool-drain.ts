@@ -53,6 +53,42 @@ const appendRows = async (
   }
 };
 
+const alignSpoolSequence = (
+  sqlite: Database.Database,
+  cursor: number,
+  logger: Pick<Console, "warn">,
+): void => {
+  const sequence =
+    sqlite
+      .prepare<[], { seq: number }>("SELECT seq FROM sqlite_sequence WHERE name = 'event_spool'")
+      .get()?.seq ?? 0;
+
+  if (sequence >= cursor) {
+    return;
+  }
+
+  logger.warn(
+    `[spool-drain] spool id sequence ${sequence} is behind the DuckDB cursor ${cursor}; renumbering pending spool rows above it`,
+  );
+
+  sqlite.transaction(() => {
+    sqlite.prepare("UPDATE event_spool SET id = id + ?").run(cursor);
+    const { maxId } = sqlite
+      .prepare<[], { maxId: number | null }>("SELECT max(id) AS maxId FROM event_spool")
+      .get()!;
+    const nextSequence = Math.max(maxId ?? 0, cursor);
+    const updated = sqlite
+      .prepare("UPDATE sqlite_sequence SET seq = ? WHERE name = 'event_spool'")
+      .run(nextSequence);
+
+    if (updated.changes === 0) {
+      sqlite
+        .prepare("INSERT INTO sqlite_sequence (name, seq) VALUES ('event_spool', ?)")
+        .run(nextSequence);
+    }
+  })();
+};
+
 export const createSpoolDrain = async ({
   sqlite,
   duckdb,
@@ -60,6 +96,8 @@ export const createSpoolDrain = async ({
   logger = console,
 }: SpoolDrainOptions): Promise<() => Promise<SpoolDrainResult>> => {
   const encoder = await createEventRowEncoder(duckdb);
+  alignSpoolSequence(sqlite, await readCursor(duckdb), logger);
+
   const selectBatch = sqlite.prepare<[number, number], SpoolRow>(
     "SELECT id, payload FROM event_spool WHERE id > ? ORDER BY id LIMIT ?",
   );

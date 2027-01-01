@@ -167,6 +167,27 @@ describe("createSpoolDrain", () => {
     expect(await eventIds()).toHaveLength(3);
   });
 
+  it("keeps new spool rows when SQLite was recreated behind the DuckDB cursor", async () => {
+    spool(spooledEvent(), spooledEvent());
+    await (
+      await createSpoolDrain({ sqlite, duckdb, batchSize: 100, logger: silentLogger })
+    )();
+
+    sqlite.close();
+    sqlite = new Database(":memory:");
+    sqlite.exec(
+      "CREATE TABLE event_spool (id INTEGER PRIMARY KEY AUTOINCREMENT, payload TEXT NOT NULL)",
+    );
+    spool(spooledEvent());
+
+    const drain = await createSpoolDrain({ sqlite, duckdb, batchSize: 100, logger: silentLogger });
+    spool(spooledEvent());
+
+    expect(spoolIds()).toEqual([3, 4]);
+    expect(await drain()).toEqual({ read: 2, inserted: 2, skipped: 0 });
+    expect(await eventIds()).toHaveLength(4);
+  });
+
   it("skips malformed rows without blocking the rest of the queue", async () => {
     spool(
       "{not json",
