@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, getRouteApi, useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { z } from "zod";
 
 import { Badge } from "@/components/ui/badge";
 import { Banner, BannerDescription, BannerTitle } from "@/components/ui/banner";
@@ -23,17 +24,21 @@ import { leaveProject, listMembers, removeMember, updateMemberRole } from "~/ser
 import { deleteProject, transferOwnership, updateProject } from "~/server/projects";
 import { getTrackingSetup } from "~/server/tracking";
 
+const settingsTabs = ["members", "tracking", "general"] as const;
+
 export const Route = createFileRoute("/_dashboard/project/$projectSlug/settings")({
+  validateSearch: z.object({ tab: z.enum(settingsTabs).optional().catch(undefined) }),
   component: SettingsPage,
 });
 
 const projectRoute = getRouteApi("/_dashboard/project/$projectSlug");
 
-type Tab = "members" | "tracking" | "general";
+type Tab = (typeof settingsTabs)[number];
 
 function SettingsPage() {
   const { project, role } = projectRoute.useRouteContext();
-  const [tab, setTab] = useState<Tab>("members");
+  const search = Route.useSearch();
+  const [tab, setTab] = useState<Tab>(search.tab ?? "members");
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
