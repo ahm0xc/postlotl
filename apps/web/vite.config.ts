@@ -14,7 +14,7 @@ const config = defineConfig({
     devtools(),
     nitro({
       rollupConfig: { external: [/^@sentry\//] },
-      plugins: ["./src/server/plugins/analytics.ts"],
+      plugins: ["./src/server/plugins/database.ts", "./src/server/plugins/analytics.ts"],
       traceDeps: ["@duckdb/node-bindings*"],
     }),
     tailwindcss(),
