@@ -77,11 +77,14 @@ Calls made before the script loads can be queued. If `window.postlotl` is an arr
 
 ## What is sent
 
-`POST {host}/api/collect` with `Content-Type: application/json`, `credentials: "omit"`, and `keepalive: true`.
+`POST {host}/api/collect/{type}` with `Content-Type: application/json`, `credentials: "omit"`, and `keepalive: true`.
 
-```json
-{ "type": "pageview", "payload": { "...": "..." } }
 ```
+POST {host}/api/collect/{type}
+{ "projectSlug": "acme", "...": "..." }
+```
+
+The type lives in the URL; the body is the payload directly. Each type has its own endpoint: `/api/collect/pageview`, `/api/collect/event`, `/api/collect/identify`, `/api/collect/performance`, `/api/collect/error`, `/api/collect/heatmap`.
 
 | Type          | When                                               |
 | ------------- | -------------------------------------------------- |
@@ -144,7 +147,7 @@ Records clicks (`x`, `y`, page size, viewport size, short selector) and the maxi
 The script expects the server to:
 
 1. Answer CORS preflight (`OPTIONS`) for the site origin, allowing `POST` and `Content-Type`.
-2. Accept `POST /api/collect` with a JSON body and suppress nothing except oversized payloads (>60 KB is dropped client-side).
+2. Accept `POST /api/collect/{type}` with the payload as the JSON body. A payload is dropped client-side above 60 KB.
 3. Enforce the project's allowed origins server-side. The tracker sends no write key; requests from disallowed origins should be ignored without an error the client can act on.
 4. Rate limit per project, origin and IP at the edge (token bucket). The script can be cached on customer sites indefinitely and `visitorId`/`sessionId`/`distinctId` are client-controlled, so the server must be the authority on volume and identity writes.
 5. Return any response. The client ignores the status and body entirely.

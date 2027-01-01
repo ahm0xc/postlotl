@@ -19,6 +19,8 @@ export const EnvSchema = z.object({
   POSTGRES_DB: z.string().min(1),
   BETTER_AUTH_SECRET: z.string().min(32),
   BETTER_AUTH_URL: z.url(),
+  TRACKER_SCRIPT_URL: z.url().optional(),
+  INGEST_URL: z.url().optional(),
 });
 
 const uncomputedEnv = EnvSchema.parse(process.env);

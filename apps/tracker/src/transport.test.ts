@@ -35,8 +35,13 @@ beforeEach(() => {
 });
 
 describe("getCollectUrl", () => {
-  it("appends the collect path to the host", () => {
-    expect(getCollectUrl("https://api.postlotl.com")).toBe("https://api.postlotl.com/api/collect");
+  it("builds a path per event type", () => {
+    expect(getCollectUrl("https://api.postlotl.com", "pageview")).toBe(
+      "https://api.postlotl.com/api/collect/pageview",
+    );
+    expect(getCollectUrl("https://api.postlotl.com", "heatmap")).toBe(
+      "https://api.postlotl.com/api/collect/heatmap",
+    );
   });
 });
 
@@ -47,13 +52,13 @@ describe("sendCollect", () => {
     await sendCollect(config, body);
 
     expect(fetchMock).toHaveBeenCalledOnce();
-    expect(fetchMock.mock.calls[0]?.[0]).toBe("https://api.postlotl.com/api/collect");
+    expect(fetchMock.mock.calls[0]?.[0]).toBe("https://api.postlotl.com/api/collect/pageview");
     expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({
       method: "POST",
       keepalive: true,
       credentials: "omit",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+      body: JSON.stringify(body.payload),
     });
   });
 

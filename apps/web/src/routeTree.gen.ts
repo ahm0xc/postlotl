@@ -19,6 +19,7 @@ import { Route as InviteTokenRouteImport } from './routes/invite.$token'
 import { Route as DashboardProjectProjectSlugRouteImport } from './routes/_dashboard/project/$projectSlug'
 import { Route as DashboardProjectsIndexRouteImport } from './routes/_dashboard/projects/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiCollectTypeRouteImport } from './routes/api/collect/$type'
 import { Route as DashboardProjectProjectSlugIndexRouteImport } from './routes/_dashboard/project/$projectSlug/index'
 import { Route as DashboardProjectProjectSlugActivityRouteImport } from './routes/_dashboard/project/$projectSlug/activity'
 import { Route as DashboardProjectProjectSlugAiObservabilityRouteImport } from './routes/_dashboard/project/$projectSlug/ai-observability'
@@ -75,6 +76,11 @@ const DashboardProjectsIndexRoute = DashboardProjectsIndexRouteImport.update({
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCollectTypeRoute = ApiCollectTypeRouteImport.update({
+  id: '/api/collect/$type',
+  path: '/api/collect/$type',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardProjectProjectSlugIndexRoute =
@@ -134,6 +140,7 @@ export interface FileRoutesByFullPath {
   '/invite/$token': typeof InviteTokenRoute
   '/project/$projectSlug': typeof DashboardProjectProjectSlugRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/collect/$type': typeof ApiCollectTypeRoute
   '/projects/': typeof DashboardProjectsIndexRoute
   '/project/$projectSlug/activity': typeof DashboardProjectProjectSlugActivityRoute
   '/project/$projectSlug/ai-observability': typeof DashboardProjectProjectSlugAiObservabilityRoute
@@ -151,6 +158,7 @@ export interface FileRoutesByTo {
   '/api/health': typeof ApiHealthRoute
   '/invite/$token': typeof InviteTokenRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/collect/$type': typeof ApiCollectTypeRoute
   '/projects': typeof DashboardProjectsIndexRoute
   '/project/$projectSlug/activity': typeof DashboardProjectProjectSlugActivityRoute
   '/project/$projectSlug/ai-observability': typeof DashboardProjectProjectSlugAiObservabilityRoute
@@ -172,6 +180,7 @@ export interface FileRoutesById {
   '/_dashboard/': typeof DashboardIndexRoute
   '/_dashboard/project/$projectSlug': typeof DashboardProjectProjectSlugRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/collect/$type': typeof ApiCollectTypeRoute
   '/_dashboard/projects/': typeof DashboardProjectsIndexRoute
   '/_dashboard/project/$projectSlug/activity': typeof DashboardProjectProjectSlugActivityRoute
   '/_dashboard/project/$projectSlug/ai-observability': typeof DashboardProjectProjectSlugAiObservabilityRoute
@@ -192,6 +201,7 @@ export interface FileRouteTypes {
     | '/invite/$token'
     | '/project/$projectSlug'
     | '/api/auth/$'
+    | '/api/collect/$type'
     | '/projects/'
     | '/project/$projectSlug/activity'
     | '/project/$projectSlug/ai-observability'
@@ -209,6 +219,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/invite/$token'
     | '/api/auth/$'
+    | '/api/collect/$type'
     | '/projects'
     | '/project/$projectSlug/activity'
     | '/project/$projectSlug/ai-observability'
@@ -229,6 +240,7 @@ export interface FileRouteTypes {
     | '/_dashboard/'
     | '/_dashboard/project/$projectSlug'
     | '/api/auth/$'
+    | '/api/collect/$type'
     | '/_dashboard/projects/'
     | '/_dashboard/project/$projectSlug/activity'
     | '/_dashboard/project/$projectSlug/ai-observability'
@@ -246,6 +258,7 @@ export interface RootRouteChildren {
   ApiHealthRoute: typeof ApiHealthRoute
   InviteTokenRoute: typeof InviteTokenRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiCollectTypeRoute: typeof ApiCollectTypeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -318,6 +331,13 @@ declare module '@tanstack/react-router' {
       path: '/api/auth/$'
       fullPath: '/api/auth/$'
       preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/collect/$type': {
+      id: '/api/collect/$type'
+      path: '/api/collect/$type'
+      fullPath: '/api/collect/$type'
+      preLoaderRoute: typeof ApiCollectTypeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_dashboard/project/$projectSlug/': {
@@ -450,6 +470,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiHealthRoute: ApiHealthRoute,
   InviteTokenRoute: InviteTokenRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiCollectTypeRoute: ApiCollectTypeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -14,20 +14,21 @@ const delay = (milliseconds: number): Promise<void> =>
     setTimeout(resolve, milliseconds);
   });
 
-export const getCollectUrl = (host: string): string => `${host}${COLLECT_PATH}`;
+export const getCollectUrl = (host: string, type: CollectBody["type"]): string =>
+  `${host}${COLLECT_PATH}/${type}`;
 
 export const sendCollect = async (
   config: TrackerConfig,
   body: CollectBody,
   options: SendOptions = {},
 ): Promise<void> => {
-  const data = JSON.stringify(body);
+  const data = JSON.stringify(body.payload);
 
   if (new TextEncoder().encode(data).byteLength > MAX_KEEPALIVE_BYTES) {
     return;
   }
 
-  const url = getCollectUrl(config.host);
+  const url = getCollectUrl(config.host, body.type);
   const retries = options.retries ?? 0;
 
   for (let attempt = 0; attempt <= retries; attempt += 1) {
