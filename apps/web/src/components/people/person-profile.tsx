@@ -346,9 +346,9 @@ function ProfileHeader({
           to="/project/$projectSlug/activity"
           params={{ projectSlug: slug }}
           search={
-            (subject.kind === "person"
+            subject.kind === "person"
               ? { person: subject.distinctId }
-              : { visitor: subject.visitorId }) as never
+              : { visitor: subject.visitorId }
           }
         >
           View in Activity
