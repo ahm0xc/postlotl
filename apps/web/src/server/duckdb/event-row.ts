@@ -73,7 +73,9 @@ const encodeValue = (column: EventColumn, value: unknown): DuckDBValue => {
         ? uuidValue(BigInt(`0x${value.replaceAll("-", "")}`))
         : fail();
     case DuckDBTypeId.TIMESTAMP_TZ:
-      return Number.isSafeInteger(value) ? timestampTZValue(BigInt(value as number) * 1000n) : fail();
+      return Number.isSafeInteger(value)
+        ? timestampTZValue(BigInt(value as number) * 1000n)
+        : fail();
     default:
       throw new Error(`unsupported column type ${column.type.toString()} for ${column.name}`);
   }

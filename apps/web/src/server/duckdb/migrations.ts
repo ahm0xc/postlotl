@@ -10,7 +10,7 @@ const migrationFiles = import.meta.glob<string>("../../../duckdb/*.sql", {
 
 export const duckDbMigrations: DuckDbMigration[] = Object.entries(migrationFiles)
   .map(([path, sql]) => ({ name: path.slice(path.lastIndexOf("/") + 1, -".sql".length), sql }))
-  .sort((a, b) => a.name.localeCompare(b.name));
+  .toSorted((a, b) => a.name.localeCompare(b.name));
 
 export const applyDuckDbMigrations = async (
   connection: DuckDBConnection,

@@ -1,4 +1,4 @@
-import Bowser from "bowser";
+import { getParser } from "bowser";
 
 export type DeviceType = "desktop" | "mobile" | "tablet";
 
@@ -53,7 +53,7 @@ export const parseUserAgent = (userAgent: string): UserAgentDetails => {
     return { browser: null, browserVersion: null, os: null, deviceType: null };
   }
 
-  const parser = Bowser.getParser(userAgent);
+  const parser = getParser(userAgent);
   const platformType = parser.getPlatformType(true);
 
   return {
@@ -76,6 +76,13 @@ const normalizeRegion = (value: string | null): string | null => {
   return code && /^[A-Z0-9]{1,3}$/.test(code) ? code : null;
 };
 
+const charCodes = (text: string): number[] => Array.from(text, (char) => char.charCodeAt(0));
+
+const looksLikeMisdecodedUtf8 = (text: string): boolean => {
+  const codes = charCodes(text);
+  return codes.some((code) => code >= 0x80) && codes.every((code) => code <= 0xff);
+};
+
 const decodeHeaderText = (value: string): string => {
   let text = value;
 
@@ -87,7 +94,7 @@ const decodeHeaderText = (value: string): string => {
     }
   }
 
-  if (/[\u0080-\u00ff]/.test(text) && !/[^\u0000-\u00ff]/.test(text)) {
+  if (looksLikeMisdecodedUtf8(text)) {
     const utf8 = Buffer.from(text, "latin1").toString("utf8");
 
     if (!utf8.includes("\uFFFD")) {
