@@ -1,1 +1,0 @@
-ALTER TABLE "user" ALTER COLUMN "onboarding_completed" SET NOT NULL;
