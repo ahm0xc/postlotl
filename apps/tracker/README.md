@@ -126,7 +126,7 @@ If `crypto.subtle` is unavailable, a deterministic 128-bit JavaScript hash is us
 
 **`sessionId`** lives in `sessionStorage` under `postlotl:session:<projectSlug>`. A session ends after 30 minutes without activity. If storage is unavailable or rejects writes, an in-memory map is used for the lifetime of the page, so the id stays stable within that page. The referrer is attached only when a new session is created, not on every reload.
 
-**`identify()`** sends the fingerprint `visitorId` plus `distinctId` and `traits`. A visitor maps to one project identity at a time; the server replaces the link and upserts traits. The client sends every call, so trait changes are not lost.
+**`identify()`** sends the fingerprint `visitorId` plus `distinctId` and `traits`. A visitor maps to one person per project at a time; the server replaces the visitor→person link and shallow-merges the traits into that person. Events are stored with the `visitorId` only and resolved to a person when they are read, so the current link also applies to the visitor's earlier events. The client sends every call, so trait changes are not lost.
 
 ## Modules
 
