@@ -11,23 +11,39 @@ type FilterChipsProps = {
   onClear: () => void;
 };
 
-export function FilterChips({ filters, onRemove, onClear }: FilterChipsProps) {
-  const active = activeFilters(filters);
+export type FilterChipItem<Key extends string> = {
+  key: Key;
+  label: string;
+  value: string;
+};
 
-  if (active.length === 0) {
+type FilterChipListProps<Key extends string> = {
+  items: FilterChipItem<Key>[];
+  onRemove: (key: Key) => void;
+  onClear: () => void;
+};
+
+export function FilterChipList<Key extends string>({
+  items,
+  onRemove,
+  onClear,
+}: FilterChipListProps<Key>) {
+  if (items.length === 0) {
     return null;
   }
 
   return (
     <ul aria-label="Active filters" className="flex flex-wrap items-center gap-2">
-      {active.map(([key, value]) => (
-        <li key={key}>
+      {items.map(({ key, label, value }) => (
+        <li key={key} className="min-w-0">
           <span className="bg-hover text-caption inline-flex h-7 max-w-80 items-center gap-1.5 rounded-full pr-1 pl-3">
-            <span className="text-muted-foreground shrink-0">{filterLabels[key]} is</span>
-            <span className="truncate">{formatFilterValue(key, value)}</span>
+            <span className="text-muted-foreground shrink-0">{label} is</span>
+            <span className="truncate" title={value}>
+              {value}
+            </span>
             <button
               type="button"
-              aria-label={`Remove ${filterLabels[key]} filter`}
+              aria-label={`Remove ${label} filter`}
               className="text-muted-foreground hover:bg-active hover:text-foreground flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors duration-80"
               onClick={() => onRemove(key)}
             >
@@ -36,7 +52,7 @@ export function FilterChips({ filters, onRemove, onClear }: FilterChipsProps) {
           </span>
         </li>
       ))}
-      {active.length > 1 ? (
+      {items.length > 1 ? (
         <li>
           <Button variant="ghost" size="compact" onClick={onClear}>
             Clear all
@@ -44,5 +60,19 @@ export function FilterChips({ filters, onRemove, onClear }: FilterChipsProps) {
         </li>
       ) : null}
     </ul>
+  );
+}
+
+export function FilterChips({ filters, onRemove, onClear }: FilterChipsProps) {
+  return (
+    <FilterChipList
+      items={activeFilters(filters).map(([key, value]) => ({
+        key,
+        label: filterLabels[key],
+        value: formatFilterValue(key, value),
+      }))}
+      onRemove={onRemove}
+      onClear={onClear}
+    />
   );
 }
