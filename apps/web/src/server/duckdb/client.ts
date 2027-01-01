@@ -5,6 +5,7 @@ import { type DuckDBConnection, DuckDBInstance, type DuckDBValue } from "@duckdb
 
 import { env } from "../env";
 import { applyDuckDbMigrations } from "./migrations";
+import { duckDbOptions } from "./options";
 
 export type DuckDbHandle = {
   instance: DuckDBInstance;
@@ -12,11 +13,6 @@ export type DuckDbHandle = {
 };
 
 export type AnalyticsQueryParams = Record<string, DuckDBValue> | DuckDBValue[];
-
-export const duckDbOptions = {
-  TimeZone: "UTC",
-  autoinstall_known_extensions: "false",
-};
 
 const globalForDuckDb = globalThis as typeof globalThis & {
   postlotlDuckDb?: Promise<DuckDbHandle>;

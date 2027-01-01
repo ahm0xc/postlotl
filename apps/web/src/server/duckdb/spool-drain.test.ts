@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import type { SpooledEvent } from "../ingest/spooled-event";
 import { applyDuckDbMigrations } from "./migrations";
+import { duckDbOptions } from "./options";
 import { createSpoolDrain } from "./spool-drain";
 
 const spooledEvent = (overrides: Partial<SpooledEvent> = {}): SpooledEvent => ({
@@ -98,7 +99,7 @@ describe("createSpoolDrain", () => {
     sqlite.exec(
       "CREATE TABLE event_spool (id INTEGER PRIMARY KEY AUTOINCREMENT, payload TEXT NOT NULL)",
     );
-    instance = await DuckDBInstance.create(":memory:", { TimeZone: "UTC" });
+    instance = await DuckDBInstance.create(":memory:", duckDbOptions);
     duckdb = await instance.connect();
     await applyDuckDbMigrations(duckdb);
   });
@@ -205,7 +206,7 @@ describe("createSpoolDrain", () => {
 
 describe("applyDuckDbMigrations", () => {
   it("applies each migration once and rolls back a failing one", async () => {
-    const instance = await DuckDBInstance.create(":memory:");
+    const instance = await DuckDBInstance.create(":memory:", duckDbOptions);
     const connection = await instance.connect();
 
     try {
