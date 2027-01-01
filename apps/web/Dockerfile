@@ -23,10 +23,13 @@ RUN bun run --filter web build
 
 FROM node:22-alpine AS runtime
 ENV NODE_ENV=production \
-  PORT=5100
+  PORT=5100 \
+  DATA_DIR=/data
 WORKDIR /app
+RUN mkdir -p /data && chown node:node /data
 COPY --from=build --chown=node:node /repo/apps/web/.output ./
 USER node
+VOLUME /data
 EXPOSE 5100
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
   CMD wget -qO- http://127.0.0.1:${PORT}/api/health || exit 1
