@@ -11,7 +11,11 @@ const config = defineConfig({
   server: { port: Number(process.env.PORT ?? 5100) },
   plugins: [
     devtools(),
-    nitro({ rollupConfig: { external: [/^@sentry\//] } }),
+    nitro({
+      rollupConfig: { external: [/^@sentry\//] },
+      plugins: ["./src/server/plugins/analytics.ts"],
+      traceDeps: ["@duckdb/node-bindings*"],
+    }),
     tailwindcss(),
     tanstackStart(),
     viteReact(),
