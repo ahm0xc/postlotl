@@ -9,6 +9,7 @@ import { defineConfig } from "vite";
 const config = defineConfig({
   resolve: { tsconfigPaths: true },
   server: { port: Number(process.env.PORT ?? 5100) },
+  optimizeDeps: { exclude: ["@duckdb/node-api"] },
   plugins: [
     devtools(),
     nitro({
