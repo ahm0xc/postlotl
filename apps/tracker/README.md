@@ -154,6 +154,14 @@ The script expects the server to:
 
 The server is also responsible for deriving IP, user agent, geo, device and bot classification, and for parsing the URL into host/path/query plus UTM and ad click ids.
 
+### What the Postlotl server does with a request
+
+- Drops bots (`isbot`) and applies an in-memory rate limit per project and client IP. The IP is used for rate limiting only and is never stored.
+- Parses the user agent into `browser`, major `browserVersion`, `os` and `deviceType` (`desktop`, `mobile` or `tablet`; empty when unknown). iPadOS Safari reports a desktop macOS user agent and is counted as desktop.
+- Reads `country` (ISO 3166-1 alpha-2), `region` (ISO 3166-2 subdivision code) and `city` from CDN/proxy headers, in this order: Cloudflare (`cf-ipcountry`, `cf-region-code`, `cf-ipcity`; region and city need the "Add visitor location headers" managed transform), Vercel (`x-vercel-ip-country`, `x-vercel-ip-country-region`, `x-vercel-ip-city`), CloudFront (`cloudfront-viewer-country`, `-country-region`, `-city`), Netlify (`x-nf-geo`) and Google App Engine (`x-appengine-country`, `-region`, `-city`). Without those headers the fields are empty; there is no GeoIP lookup. Unknown (`XX`) and Tor (`T1`) country codes are treated as empty. The headers are trusted as sent, so only expose the app behind a proxy that sets or strips them.
+- Extracts `utm_source`, `utm_medium`, `utm_campaign`, `utm_term` and `utm_content` from the page URL query, plus the first ad click id found (`gclid`, `gbraid`, `wbraid`, `dclid`, `fbclid`, `msclkid`, `ttclid`, `twclid`, `li_fat_id`, `rdt_cid`, `epik`, `sccid`, `yclid`) as `clickIdType` and `clickId`. Parameter names are matched case-insensitively.
+- Writes each event to a spool table in SQLite and answers immediately. A background drain moves spooled events into the DuckDB `events` table (`DATA_DIR/events.duckdb`) about once a second, in batches of up to 5000, so events appear in analytics with roughly a second of delay. The drain is exactly-once across crashes and restarts, flushes on `SIGTERM`/`SIGINT`, and skips (and logs) spool rows it cannot decode. `GET /api/health` reports SQLite and DuckDB health and the spool backlog.
+
 ## Browser support
 
 - ES2020 syntax (Chrome 87+, Edge 88+, Firefox 78+, Safari 14+)
