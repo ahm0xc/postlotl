@@ -8,10 +8,10 @@ export const Route = createFileRoute("/api/health")({
     handlers: {
       GET: async () => {
         try {
-          await db.execute(sql`select 1`);
-          return Response.json({ status: "ok", postgres: { healthy: true } });
+          await db.get(sql`select 1`);
+          return Response.json({ status: "ok", sqlite: { healthy: true } });
         } catch {
-          return Response.json({ status: "error", postgres: { healthy: false } }, { status: 503 });
+          return Response.json({ status: "error", sqlite: { healthy: false } }, { status: 503 });
         }
       },
     },

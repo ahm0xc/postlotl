@@ -120,12 +120,10 @@ export const parseReferrer = (
   }
 };
 
-export const clampTimestamp = (value: number | undefined): Date => {
-  const now = Date.now();
-
+export const clampTimestamp = (value: number | undefined, now: number): number => {
   if (value === undefined) {
-    return new Date(now);
+    return now;
   }
 
-  return new Date(value >= now - MAX_PAST_MS && value <= now + MAX_FUTURE_MS ? value : now);
+  return value >= now - MAX_PAST_MS && value <= now + MAX_FUTURE_MS ? value : now;
 };

@@ -90,17 +90,14 @@ export const createProject = createServerFn({ method: "POST" })
 async function createOwnedProject(userId: string, name: string) {
   const slug = await generateUniqueProjectSlug(name, isSlugTaken);
 
-  return db.transaction(async (tx) => {
-    const [created] = await tx
+  return db.transaction((tx) => {
+    const created = tx
       .insert(schema.project)
       .values({ name, slug })
-      .returning({ id: schema.project.id, name: schema.project.name, slug: schema.project.slug });
+      .returning({ id: schema.project.id, name: schema.project.name, slug: schema.project.slug })
+      .get();
 
-    await tx.insert(schema.projectMember).values({
-      projectId: created.id,
-      userId,
-      role: "owner",
-    });
+    tx.insert(schema.projectMember).values({ projectId: created.id, userId, role: "owner" }).run();
 
     return created;
   });
@@ -151,25 +148,25 @@ export const transferOwnership = createServerFn({ method: "POST" })
       .limit(1);
     if (!target) throw new Error("That user is not a member of this project");
 
-    await db.transaction(async (tx) => {
-      await tx
-        .update(schema.projectMember)
+    db.transaction((tx) => {
+      tx.update(schema.projectMember)
         .set({ role: "admin" })
         .where(
           and(
             eq(schema.projectMember.projectId, access.project.id),
             eq(schema.projectMember.userId, access.user.id),
           ),
-        );
-      await tx
-        .update(schema.projectMember)
+        )
+        .run();
+      tx.update(schema.projectMember)
         .set({ role: "owner" })
         .where(
           and(
             eq(schema.projectMember.projectId, access.project.id),
             eq(schema.projectMember.userId, data.userId),
           ),
-        );
+        )
+        .run();
     });
 
     return { ok: true };

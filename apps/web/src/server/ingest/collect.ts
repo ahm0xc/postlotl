@@ -146,30 +146,32 @@ export const handleCollect = async (request: Request, type: CollectType): Promis
     return new Response(null, { status: 429, headers: corsHeaders(origin) });
   }
 
+  const receivedAt = Date.now();
   const meta = {
     originHostname,
     userAgent,
-    occurredAt: clampTimestamp(input.timestamp),
+    occurredAt: clampTimestamp(input.timestamp, receivedAt),
+    receivedAt,
   };
 
   switch (type) {
     case "pageview":
-      await recordPageview(project.id, parsed.data as PageviewInput, meta);
+      recordPageview(project.id, parsed.data as PageviewInput, meta);
       break;
     case "event":
-      await recordEvent(project.id, parsed.data as EventInput, meta);
+      recordEvent(project.id, parsed.data as EventInput, meta);
       break;
     case "identify":
-      await recordIdentify(project.id, parsed.data as IdentifyInput, meta);
+      recordIdentify(project.id, parsed.data as IdentifyInput, meta);
       break;
     case "performance":
-      await recordPerformance(project.id, parsed.data as PerformanceInput, meta);
+      recordPerformance(project.id, parsed.data as PerformanceInput, meta);
       break;
     case "error":
-      await recordError(project.id, parsed.data as ErrorInput, meta);
+      recordError(project.id, parsed.data as ErrorInput, meta);
       break;
     case "heatmap":
-      await recordHeatmap(project.id, parsed.data as HeatmapInput, meta);
+      recordHeatmap(project.id, parsed.data as HeatmapInput, meta);
       break;
   }
 
