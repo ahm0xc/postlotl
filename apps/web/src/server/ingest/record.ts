@@ -25,6 +25,7 @@ export type CollectMeta = {
 
 const emptyFields = {
   distinctId: null,
+  personId: null,
   name: null,
   data: null,
   lcp: null,
@@ -204,6 +205,8 @@ export const recordIdentify = (projectId: string, input: IdentifyInput, meta: Co
       })
       .run();
 
-    tx.insert(schema.eventSpool).values({ payload: event }).run();
+    tx.insert(schema.eventSpool)
+      .values({ payload: { ...event, personId } })
+      .run();
   });
 };

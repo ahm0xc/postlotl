@@ -7,6 +7,12 @@ import {
 import type Database from "better-sqlite3";
 
 import { createEventRowEncoder, EVENTS_TABLE } from "./event-row";
+import {
+  identifyLinkFrom,
+  keepLatestLink,
+  type PersonVisitorLink,
+  upsertPersonVisitorLinks,
+} from "./person-visitor";
 
 const CHUNK_ROWS = 2048;
 
@@ -115,11 +121,18 @@ export const createSpoolDrain = async ({
     }
 
     const rows: DuckDBValue[][] = [];
+    const links = new Map<string, PersonVisitorLink>();
     let skipped = 0;
 
     for (const { id, payload } of batch) {
       try {
-        rows.push(encoder.encode(JSON.parse(payload)));
+        const event: unknown = JSON.parse(payload);
+        rows.push(encoder.encode(event));
+        const link = identifyLinkFrom(event);
+
+        if (link) {
+          keepLatestLink(links, link);
+        }
       } catch (error) {
         skipped++;
         logger.warn(`[spool-drain] skipping malformed spool row ${id}:`, (error as Error).message);
@@ -132,6 +145,8 @@ export const createSpoolDrain = async ({
       if (rows.length > 0) {
         await appendRows(duckdb, encoder.types, rows);
       }
+
+      await upsertPersonVisitorLinks(duckdb, [...links.values()]);
 
       await duckdb.run("UPDATE spool_cursor SET last_spool_id = $lastId WHERE id = 1", {
         lastId: BigInt(lastId),

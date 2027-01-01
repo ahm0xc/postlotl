@@ -19,6 +19,7 @@ export type SpooledEvent = {
   sessionId: string;
   visitorId: string;
   distinctId: string | null;
+  personId: string | null;
   name: string | null;
   url: string;
   hostname: string | null;
