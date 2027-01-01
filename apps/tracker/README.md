@@ -9,9 +9,9 @@ The Postlotl browser tracker script. One self-contained IIFE, no dependencies, n
 ## Develop
 
 ```bash
-pnpm --filter @postlotl/tracker build   # esbuild -> dist/script.js
-pnpm --filter @postlotl/tracker test    # vitest + jsdom
-pnpm --filter @postlotl/tracker check-types
+bun run --filter @postlotl/tracker build   # esbuild -> dist/script.js
+bun run --filter @postlotl/tracker test    # vitest + jsdom
+bun run --filter @postlotl/tracker check-types
 ```
 
 ## Install
